@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Database Connection Test</h1>
+    
+    <div class="container">
+        <h2>Test Database Connection</h2>
+        <button id="testConnection">Test Connection</button>
+        <div id="connectionResult"></div>
+    </div>
+    
+    <div class="container">
+        <h2>Check Tables</h2>
+        <button id="checkTables">List Tables</button>
+        <div id="tablesResult"></div>
+    </div>
+    
+    <div class="container">
+        <h2>Check Users</h2>
+        <button id="checkUsers">List Users</button>
+        <div id="usersResult"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        
+        async function testConnection() {
+            const resultDiv = document.getElementById('connectionResult');
+            resultDiv.innerHTML = 'Testing connection...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <p class="success">✅ Connection successful!</p>
+                        <p>Status: ${data.status}</p>
+                        <p>Database: ${data.database || 'Not connected'}</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="error">❌ Connection failed</p>
+                        <p>Status: ${response.status} ${response.statusText}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ Error: ${error.message}</p>
+                    <p>Make sure the server is running and accessible at ${API_BASE}</p>
+                `;
+            }
+        }
+        
+        async function checkTables() {
+            const resultDiv = document.getElementById('tablesResult');
+            resultDiv.innerHTML = 'Fetching tables...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/tables`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    if (data.tables && data.tables.length > 0) {
+                        let html = '<p class="success">✅ Found tables:</p><ul>';
+                        data.tables.forEach(table => {
+                            html += `<li>${table}</li>`;
+                        });
+                        html += '</ul>';
+                        resultDiv.innerHTML = html;
+                    } else {
+                        resultDiv.innerHTML = '<p>No tables found in the database</p>';
+                    }
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="error">❌ Failed to fetch tables</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ Error: ${error.message}</p>
+                `;
+            }
+        }
+        
+        async function checkUsers() {
+            const resultDiv = document.getElementById('usersResult');
+            resultDiv.innerHTML = 'Fetching users...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/users`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    if (data.users && data.users.length > 0) {
+                        let html = '<p class="success">✅ Found users:</p><table border="1" cellpadding="8"><tr><th>ID</th><th>Username</th><th>Role</th><th>Created At</th></tr>';
+                        data.users.forEach(user => {
+                            html += `
+                                <tr>
+                                    <td>${user.id.substring(0, 8)}...</td>
+                                    <td>${user.username}</td>
+                                    <td>${user.role}</td>
+                                    <td>${new Date(user.created_at).toLocaleString()}</td>
+                                </tr>
+                            `;
+                        });
+                        html += '</table>';
+                        resultDiv.innerHTML = html;
+                    } else {
+                        resultDiv.innerHTML = '<p>No users found in the database</p>';
+                    }
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="error">❌ Failed to fetch users</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="error">❌ Error: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('testConnection').addEventListener('click', testConnection);
+        document.getElementById('checkTables').addEventListener('click', checkTables);
+        document.getElementById('checkUsers').addEventListener('click', checkUsers);
+    </script>
+</body>
+</html>

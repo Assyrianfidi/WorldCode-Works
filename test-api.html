@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 5px; }
+        button { padding: 10px 15px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>Test API Endpoints</h1>
+    
+    <div>
+        <h2>Test Login</h2>
+        <button onclick="testLogin()">Test /api/login</button>
+        <pre id="loginResult">Click the button to test</pre>
+    </div>
+
+    <div>
+        <h2>Test Register</h2>
+        <button onclick="testRegister()">Test /api/register</button>
+        <pre id="registerResult">Click the button to test</pre>
+    </div>
+
+    <script>
+        async function testLogin() {
+            const resultElement = document.getElementById('loginResult');
+            resultElement.textContent = 'Testing...';
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: 'test',
+                        password: 'test123'
+                    })
+                });
+                
+                const data = await response.json();
+                resultElement.textContent = `Status: ${response.status}\n${JSON.stringify(data, null, 2)}`;
+            } catch (error) {
+                resultElement.textContent = `Error: ${error.message}\n${error.stack}`;
+            }
+        }
+
+        async function testRegister() {
+            const resultElement = document.getElementById('registerResult');
+            resultElement.textContent = 'Testing...';
+            
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: 'test',
+                        password: 'test123',
+                        email: 'test@example.com'
+                    })
+                });
+                
+                const data = await response.json();
+                resultElement.textContent = `Status: ${response.status}\n${JSON.stringify(data, null, 2)}`;
+            } catch (error) {
+                resultElement.textContent = `Error: ${error.message}\n${error.stack}`;
+            }
+        }
+    </script>
+</body>
+</html>
